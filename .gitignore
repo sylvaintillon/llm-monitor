@@ -1,0 +1,15 @@
+# Fichiers sensibles — ne jamais publier
+.env
+google_credentials.json
+
+# Logs et archives
+logs.txt
+rapport_*.json
+
+# Environnement virtuel
+venv/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
