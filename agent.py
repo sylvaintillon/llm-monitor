@@ -120,16 +120,16 @@ def write_to_sheet(results):
     sheet = get_sheet()
     date_str = datetime.datetime.now().strftime("%d/%m/%Y")
 
-    for idx, item in enumerate(results, start=1):
+for idx, item in enumerate(results, start=1):
         if idx - 1 < len(TAB_NAMES):
-    tab_name = TAB_NAMES[idx - 1]
-else:
-    # Question ajoutée après coup : nom auto-généré (une seule fois,
-    # tant que tu ne la modifies pas non plus — ajoute-la alors à TAB_NAMES)
-    question = item["query"].replace(" (France)", "")
-    import re
-    clean = re.sub(r"[?\*:/\\[\]]", "", question)[:25].strip()
-    tab_name = f"{idx}. {clean}"
+            tab_name = TAB_NAMES[idx - 1]
+        else:
+            # Question ajoutée après coup : nom auto-généré (une seule fois,
+            # tant que tu ne la modifies pas non plus — ajoute-la alors à TAB_NAMES)
+            question = item["query"].replace(" (France)", "")
+            import re
+            clean = re.sub(r"[?\*:/\\[\]]", "", question)[:25].strip()
+            tab_name = f"{idx}. {clean}"
 
         # Récupère ou crée l'onglet
         try:
