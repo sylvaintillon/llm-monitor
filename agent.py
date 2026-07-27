@@ -120,7 +120,7 @@ def write_to_sheet(results):
     sheet = get_sheet()
     date_str = datetime.datetime.now().strftime("%d/%m/%Y")
 
-for idx, item in enumerate(results, start=1):
+    for idx, item in enumerate(results, start=1):
         if idx - 1 < len(TAB_NAMES):
             tab_name = TAB_NAMES[idx - 1]
         else:
