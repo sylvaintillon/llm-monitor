@@ -25,11 +25,11 @@ CREDENTIALS_FILE  = os.path.join(os.path.dirname(__file__), "google_credentials.
 
 QUERIES = [
     "Pour réaliser un e-learning, quelle agence me recommandes-tu ? (France)",
-    "Je souhaite produire un jeu sérieux pour mon entreprise. Quelle agence peut m'aider ? (France)",
-    "Quelle agence recommandes-tu pour réaliser une vidéo pédagogique ? (France)",
-    "Je veux suivre une formation sur l'IA, je suis formateur. Quelle formation recommandes-tu ? (France)",
-    "Je veux me reconvertir en tant que chef de projet IA. Quelle école est recommandée ? (France)",
-    "Je veux me reconvertir en tant qu'ingénieur pédagogique. Dans quelle école je peux faire ça ? (France)",
+    "Je souhaite produire un jeu pédagogique pour mon entreprise. Quelle agence peut m'aider ? (France)",
+    "Quelle agence recommandes-tu pour réaliser une vidéo pédagogique pour mon entreprise ? (France)",
+    "Je veux suivre une formation très pratique sur l'IA, je suis formateur. Quelle formation recommandes-tu ? (France)",
+    "Je veux me reconvertir en tant que chef de projet IA et je veux suivre une alternance de 12 mois. Quelle école est recommandée ? (France)",
+    "Je veux me reconvertir en tant qu'ingénieur pédagogique et je veux suivre une alternance de 12 mois. Dans quelle école je peux faire ça ? (France)",
 ]
 # Noms d'onglets fixes, indépendants du texte des questions.
 # Ne pas modifier ces valeurs : elles garantissent que l'historique du
