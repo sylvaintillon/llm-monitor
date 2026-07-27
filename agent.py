@@ -31,7 +31,18 @@ QUERIES = [
     "Je veux me reconvertir en tant que chef de projet IA. Quelle école est recommandée ? (France)",
     "Je veux me reconvertir en tant qu'ingénieur pédagogique. Dans quelle école je peux faire ça ? (France)",
 ]
-
+# Noms d'onglets fixes, indépendants du texte des questions.
+# Ne pas modifier ces valeurs : elles garantissent que l'historique du
+# Google Sheet continue dans les mêmes onglets même si le texte des
+# questions ci-dessus change par la suite.
+TAB_NAMES = [
+    "1. Pour réaliser un e-learni",
+    "2. Je souhaite produire un j",
+    "3. Quelle agence recommandes",
+    "4. Je veux suivre une format",
+    "5. Je veux me reconvertir en",
+    "6. Je veux me reconvertir en",
+]
 SYSTEM_PROMPT = (
     "Tu es un conseiller expert en formation et en production de contenus pédagogiques en France. "
     "Réponds UNIQUEMENT avec exactement 3 recommandations numérotées, sans introduction ni conclusion. "
@@ -110,11 +121,15 @@ def write_to_sheet(results):
     date_str = datetime.datetime.now().strftime("%d/%m/%Y")
 
     for idx, item in enumerate(results, start=1):
-        question = item["query"].replace(" (France)", "")
-        # Supprime les caractères interdits par Google Sheets : ? * : / \ [ ]
-        import re
-        clean = re.sub(r"[?\*:/\\[\]]", "", question)[:25].strip()
-        tab_name = f"{idx}. {clean}"
+        if idx - 1 < len(TAB_NAMES):
+    tab_name = TAB_NAMES[idx - 1]
+else:
+    # Question ajoutée après coup : nom auto-généré (une seule fois,
+    # tant que tu ne la modifies pas non plus — ajoute-la alors à TAB_NAMES)
+    question = item["query"].replace(" (France)", "")
+    import re
+    clean = re.sub(r"[?\*:/\\[\]]", "", question)[:25].strip()
+    tab_name = f"{idx}. {clean}"
 
         # Récupère ou crée l'onglet
         try:
