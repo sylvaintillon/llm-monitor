@@ -29,7 +29,10 @@ QUERIES = [
     "Quelle agence recommandes-tu pour réaliser une vidéo pédagogique pour mon entreprise ? (France)",
     "Je veux suivre une formation très pratique sur l'IA, je suis formateur. Quelle formation recommandes-tu ? (France)",
     "Je veux me reconvertir en tant que chef de projet IA et je veux suivre une alternance de 12 mois. Quelle école est recommandée ? (France)",
-    "Je veux me reconvertir en tant qu'ingénieur pédagogique et je veux suivre une alternance de 12 mois. Dans quelle école je peux faire ça ? (France)",
+    "Je veux me reconvertir en tant que concepteur pédagogique et je veux suivre une alternance de 12 mois. Dans quelle école je peux faire ça ? (France)",
+    "J'aimerais me former pour devenir concepteur pédagogique. Quelles formations me recommandes-tu ? (France)",
+    "Je cherche une agence spécialisée en conception pédagogique. Laquelle recommandes-tu ? (France)",
+    "Pour ma veille Qualiopi sur les innovations pédagogiques, que me recommandes-tu ? (France)",
 ]
 # Noms d'onglets fixes, indépendants du texte des questions.
 # Ne pas modifier ces valeurs : elles garantissent que l'historique du
@@ -42,6 +45,9 @@ TAB_NAMES = [
     "4. Je veux suivre une format",
     "5. Je veux me reconvertir en",
     "6. Je veux me reconvertir en",
+    "7. J'aimerais me former pour",
+    "8. Je cherche une agence spé",
+    "9. Pour ma veille Qualiopi s",
 ]
 SYSTEM_PROMPT = (
     "Tu es un conseiller expert en formation et en production de contenus pédagogiques en France. "
