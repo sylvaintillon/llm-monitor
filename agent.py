@@ -18,9 +18,17 @@ d'après la documentation de chaque éditeur. Elle a été validée avec --test 
 mais ces API évoluent : en cas d'erreur, comparer avec la documentation actuelle des SDK.
 """
 
+import warnings
+
+# Avertissements sans conséquence (Python 3.9 en fin de vie, OpenSSL du Mac) : masqués
+# avant l'import des bibliothèques concernées.
+warnings.filterwarnings("ignore", category=FutureWarning)
+warnings.filterwarnings("ignore", message=".*urllib3 v2 only supports OpenSSL.*")
+
 import argparse
 import datetime
 import json
+import logging
 import os
 import re
 import sys
@@ -46,6 +54,9 @@ GOOGLE_SHEET_ID = os.environ.get("GOOGLE_SHEET_ID", "")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CREDENTIALS_FILE = os.path.join(BASE_DIR, "google_credentials.json")
+
+# Gemini signale "non-text parts (thought_signature)" à chaque réponse : sans effet sur le texte.
+logging.getLogger("google_genai.types").setLevel(logging.ERROR)
 
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-opus-4-5")
 GPT_MODEL = os.environ.get("GPT_MODEL", "gpt-4o")
