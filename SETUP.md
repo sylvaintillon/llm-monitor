@@ -1,41 +1,47 @@
 # Guide d'installation et de planification
-# Agent LLM Monitor - Sylvain Tillon
+
+Ce guide complète le README : installation pas à pas et lancement automatique chaque lundi.
 
 ## 1. Prérequis
 
-- Python 3.10+
-- pip
+- Python 3.9 ou plus
+- Un environnement virtuel : `python3 -m venv venv && source venv/bin/activate`
+- `pip install -r requirements.txt`
 
-## 2. Installation des dépendances
+## 2. Variables d'environnement
 
-```bash
-cd llm_monitor
-pip install -r requirements.txt
-```
-
-## 3. Variables d'environnement
-
-Créez un fichier `.env` ou exportez ces variables dans votre shell :
+Créez un fichier `.env` dans le dossier du projet :
 
 ```bash
-export ANTHROPIC_API_KEY="sk-ant-..."
-export OPENAI_API_KEY="sk-..."
-export GEMINI_API_KEY="AIza..."
-export DISCORD_WEBHOOK="https://discord.com/api/webhooks/VOTRE_ID/VOTRE_TOKEN"
+ANTHROPIC_API_KEY=sk-ant-...
+OPENAI_API_KEY=sk-...
+GEMINI_API_KEY=AIza...
+DISCORD_WEBHOOK=https://discord.com/api/webhooks/VOTRE_ID/VOTRE_TOKEN
+GOOGLE_SHEET_ID=identifiant-de-votre-sheet
 ```
+
+L'identifiant du Sheet est la partie de l'adresse située entre `/d/` et `/edit`.
 
 ### Obtenir le webhook Discord
 1. Dans Discord, allez dans les paramètres du salon cible
 2. Onglet "Intégrations" > "Webhooks" > "Nouveau Webhook"
 3. Copiez l'URL et collez-la dans DISCORD_WEBHOOK
 
-## 4. Test manuel
+### Accès au Google Sheet
+1. Dans Google Cloud, créez un compte de service et téléchargez sa clé JSON sous le nom `google_credentials.json`, dans le dossier du projet.
+2. Partagez votre Sheet avec l'adresse `client_email` de ce fichier, en éditeur. Sans cela, l'agent s'arrête sur une erreur 403.
+
+## 3. Test manuel
 
 ```bash
-python agent.py
+source venv/bin/activate
+set -a && source .env && set +a
+python3 agent.py --test
 ```
 
-## 5. Planification automatique (tous les lundis à 8h)
+Le test n'écrit rien dans le Sheet. Il affiche une ligne par tirage avec son statut. Passez ensuite à `python3 agent.py`.
+
+## 4. Planification automatique (tous les lundis à 9h)
 
 ### macOS / Linux (cron)
 
@@ -43,26 +49,19 @@ python agent.py
 crontab -e
 ```
 
-Ajoutez cette ligne :
+Ajoutez cette ligne en remplaçant le chemin par celui de votre dossier :
 
 ```
-0 8 * * 1 cd /chemin/vers/llm_monitor && /usr/bin/python3 agent.py >> logs.txt 2>&1
+0 9 * * 1 cd /chemin/vers/llm_monitor && source venv/bin/activate && set -a && source .env && set +a && python3 agent.py >> logs.txt 2>&1
 ```
 
-Remplacez `/chemin/vers/llm_monitor` par le chemin réel du dossier.
-Vérifiez le chemin de python3 avec `which python3`.
-
-Si vous utilisez un fichier `.env`, utilisez plutôt :
-
-```
-0 8 * * 1 cd /chemin/vers/llm_monitor && bash -c 'set -a; source .env; set +a; python3 agent.py' >> logs.txt 2>&1
-```
+Sur Mac, l'ordinateur doit être allumé à l'heure prévue, car cron ne réveille pas une machine en veille.
 
 ### Windows (Planificateur de tâches)
 
 1. Ouvrez le Planificateur de tâches
 2. "Créer une tâche de base"
-3. Déclencheur : Hebdomadaire, Lundi, 08:00
+3. Déclencheur : Hebdomadaire, Lundi, 09:00
 4. Action : Démarrer un programme
    - Programme : `python`
    - Arguments : `C:\chemin\vers\llm_monitor\agent.py`
@@ -72,7 +71,7 @@ Si vous utilisez un fichier `.env`, utilisez plutôt :
 Pour les variables d'environnement sous Windows, ajoutez-les dans
 Panneau de configuration > Système > Variables d'environnement.
 
-## 6. Fichiers générés
+## 5. Fichiers générés
 
-Chaque exécution crée un fichier `rapport_YYYYMMDD_HHMM.json` dans le dossier,
-utile pour archiver et analyser l'évolution des recommandations dans le temps.
+Chaque exécution complète enregistre un fichier `tirages_YYYYMMDD_HHMM.json` dans le dossier
+(les réponses brutes de la semaine), utile comme archive locale. Ces fichiers ne sont pas publiés sur GitHub.

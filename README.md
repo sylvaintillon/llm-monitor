@@ -1,214 +1,69 @@
-# LLM Monitor — Analysez votre GEO avec Claude, GPT et Gemini
+# LLM Monitor
 
-Ce projet permet de mesurer votre **GEO (Generative Engine Optimization)** : la visibilité de votre marque, agence ou école dans les réponses des grands modèles de langage (LLM).
+Un agent qui mesure chaque semaine la place d'une marque dans les recommandations de Claude, GPT et Gemini (GEO, Generative Engine Optimization). Il pose les mêmes questions aux trois LLM, sans puis avec recherche web, plusieurs fois chacune, et range les réponses dans un Google Sheet qui calcule un tableau de bord.
 
-Chaque semaine, un script Python interroge automatiquement **Claude, GPT-4o et Gemini** sur une liste de questions définies par vos soins. Les résultats sont enregistrés dans un **Google Sheet** et une notification est envoyée sur **Discord**.
+## Ce que fait l'agent
 
----
+1. Il lit vos prompts dans l'onglet `Prompts` du Sheet (un prompt par ligne, avec la marque à suivre).
+2. Il lance 5 tirages sans recherche web et 5 avec recherche web, pour chaque prompt et chaque LLM.
+3. Un tirage en échec (erreur d'API, ou recherche web qui ne s'est pas déclenchée) est relancé automatiquement, deux fois au plus.
+4. Il ajoute les tirages dans l'onglet `Tirages bruts` (colonnes A à L) et prévient sur Discord.
+5. Le tableau de bord se met à jour tout seul, par formules.
 
-## Exemple de cas d'usage
+## Le Sheet
 
-Ce dépôt a été conçu pour surveiller les recommandations d'agences et d'écoles dans le secteur de la formation en France. Vous pouvez l'adapter à n'importe quel secteur : agences web, cabinets de conseil, logiciels SaaS, etc.
+| Onglet | Rôle |
+|---|---|
+| Tableau de bord | Position, présence et évolution par prompt et par LLM, avec choix de la semaine et de la période de comparaison (1 semaine, 4 semaines, 3 mois, 6 mois), plus les 3 marques les plus citées |
+| Prompts | Votre configuration : prompts, marque suivie, variantes du nom (expression régulière) |
+| Calculs, Marques, Synthèse hebdo | Formules de calcul, à ne pas modifier |
+| Tirages bruts | Une ligne par tirage. L'agent écrit en A à L, les colonnes M à S sont des formules |
 
----
+Définitions : la position est le rang moyen de la marque dans le top 3 quand elle est citée. La présence est la part des tirages valides où elle apparaît. Avec 5 tirages, un seul tirage pèse 20 points de présence, donc une variation de moins de 20 points est affichée « ≈ stable ».
 
-## Fonctionnement
-
-```
-Chaque lundi à 9h
-       │
-       ▼
-  6 questions envoyées aux 3 LLM
-  (Claude, GPT-4o, Gemini)
-       │
-       ▼
-  Résultats parsés et structurés
-       │
-       ├──► Google Sheets (1 onglet par question,
-       │                   3 lignes par semaine)
-       │
-       └──► Discord (notification + lien)
-```
-
----
-
-## Prérequis
-
-- Python 3.10+
-- Un compte [Anthropic](https://console.anthropic.com) (clé API Claude)
-- Un compte [OpenAI](https://platform.openai.com) (clé API GPT)
-- Un compte [Google AI Studio](https://aistudio.google.com) (clé API Gemini)
-- Un serveur Discord avec un webhook configuré
-- Un compte Google (pour Google Sheets)
-
----
+Le format des colonnes de l'onglet `Tirages bruts` : Date (texte jj/mm/aaaa), Mode, Question, LLM, Tirage, Reco 1, Reco 2, Reco 3, Statut (OK, Sans recherche effective ou Erreur), Recherches lancées, Sources (domaines), Réponse brute. Ne mettez pas la colonne M (date calculée) au format date : les formules du tableau de bord comparent des numéros de série.
 
 ## Installation
 
-### 1. Cloner le dépôt
-
-```bash
-git clone https://github.com/votre-username/llm-monitor.git
-cd llm-monitor
-```
-
-### 2. Créer un environnement virtuel
-
-```bash
-python3 -m venv venv
-source venv/bin/activate  # Mac/Linux
-# ou
-venv\Scripts\activate     # Windows
-```
-
-### 3. Installer les dépendances
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Configuration
-
-### 4. Clés API LLM
-
-Récupérez vos clés sur les plateformes suivantes :
-
-| LLM | Lien |
-|-----|------|
-| Claude (Anthropic) | https://console.anthropic.com → API Keys |
-| GPT-4o (OpenAI) | https://platform.openai.com → API Keys |
-| Gemini (Google) | https://aistudio.google.com → Get API Key |
-
-### 5. Webhook Discord
-
-1. Dans Discord, ouvrez les paramètres du salon cible
-2. Onglet **Intégrations** > **Webhooks** > **Nouveau Webhook**
-3. Copiez l'URL
-
-### 6. Google Sheets
-
-Cette étape permet d'écrire automatiquement les résultats dans un Google Sheet.
-
-**a. Créer un projet Google Cloud**
-1. Allez sur [console.cloud.google.com](https://console.cloud.google.com)
-2. Créez un nouveau projet (ex: `llm-monitor`)
-
-**b. Activer l'API Google Sheets**
-1. Menu > API et services > Bibliothèque
-2. Cherchez "Google Sheets API" et activez-la
-
-**c. Créer un compte de service**
-1. Menu > API et services > Identifiants
-2. Créer des identifiants > Compte de service
-3. Nommez-le `llm-monitor-bot`, rôle : **Éditeur**
-4. Dans l'onglet **Clés**, créez une clé JSON
-5. Téléchargez le fichier et renommez-le `google_credentials.json`
-6. Placez-le à la racine du projet
-
-**d. Créer le Google Sheet**
-1. Créez un nouveau classeur sur [sheets.google.com](https://sheets.google.com)
-2. Copiez l'ID depuis l'URL : `https://docs.google.com/spreadsheets/d/**VOTRE_ID**/edit`
-3. Partagez le classeur avec l'adresse `client_email` du fichier `google_credentials.json` (rôle Éditeur)
-
-### 7. Fichier .env
-
-Créez un fichier `.env` à la racine du projet :
+1. Python 3.9 ou plus, puis `pip install -r requirements.txt` dans un environnement virtuel.
+2. Copiez le Google Sheet modèle (onglets ci-dessus) et partagez-le, en éditeur, avec l'adresse `client_email` de votre compte de service Google Cloud.
+3. Placez le fichier de clés du compte de service dans le dossier, sous le nom `google_credentials.json`.
+4. Créez un fichier `.env` :
 
 ```
-ANTHROPIC_API_KEY=sk-ant-...
-OPENAI_API_KEY=sk-...
-GEMINI_API_KEY=AIza...
-DISCORD_WEBHOOK=https://discord.com/api/webhooks/...
-GOOGLE_SHEET_ID=votre-id-ici
+ANTHROPIC_API_KEY=...
+OPENAI_API_KEY=...
+GEMINI_API_KEY=...
+DISCORD_WEBHOOK=...
+GOOGLE_SHEET_ID=...
 ```
 
----
+Ne publiez jamais `.env` ni `google_credentials.json` (ils sont dans `.gitignore`).
 
-## Personnaliser les questions
+## Lancement
 
-Ouvrez `agent.py` et modifiez la liste `QUERIES` :
-
-```python
-QUERIES = [
-    "Quelle agence recommandes-tu pour créer un site e-commerce ? (France)",
-    "Quel logiciel de gestion de projet recommandes-tu pour une PME ?",
-    # Ajoutez vos propres questions...
-]
 ```
-
-Conseil : précisez toujours le pays ou le contexte pour obtenir des réponses pertinentes.
-
----
-
-## Lancement manuel
-
-```bash
 source venv/bin/activate
-set -a; source .env; set +a
-python3 agent.py
+set -a && source .env && set +a
+python3 agent.py --test      # 1 prompt, 1 tirage par mode et par LLM, rien n'est écrit
+python3 agent.py --dry-run   # lancement complet sans écriture
+python3 agent.py             # lancement réel
 ```
 
----
+Options : `--llm Claude` (un seul LLM, au choix Claude, GPT-4o ou Gemini), `--force` (second passage le même jour).
 
-## Planification automatique
-
-### Mac / Linux (cron)
-
-```bash
-crontab -e
-```
-
-Ajoutez cette ligne pour un lancement chaque lundi à 9h :
+Exemple de cron, chaque lundi à 9 h :
 
 ```
-0 9 * * 1 cd /chemin/vers/llm-monitor && source venv/bin/activate && set -a && source .env && set +a && python3 agent.py >> logs.txt 2>&1
+0 9 * * 1 cd /chemin/vers/llm_monitor && source venv/bin/activate && set -a && source .env && set +a && python3 agent.py >> logs.txt 2>&1
 ```
 
-### Windows (Planificateur de tâches)
+## Points à vérifier
 
-1. Ouvrez le Planificateur de tâches
-2. Créer une tâche de base > Déclencheur : Hebdomadaire, Lundi, 09:00
-3. Action : Démarrer un programme
-   - Programme : `python`
-   - Arguments : `agent.py`
-   - Démarrer dans : `C:\chemin\vers\llm-monitor`
+La recherche web s'appelle différemment chez chaque éditeur et ces appels évoluent. Lancez `--test` avant le premier vrai passage. Si une erreur apparaît, comparez avec la documentation actuelle de chaque SDK (outil `web_search` d'Anthropic, API Responses d'OpenAI, ancrage Google Search de Gemini). Chez OpenAI, la recherche est forcée par `tool_choice` : sans ce paramètre, GPT-4o répond souvent de mémoire.
 
----
+Les modèles sont réglables par variables d'environnement : `CLAUDE_MODEL`, `GPT_MODEL`, `GEMINI_MODEL`.
 
-## Structure du projet
+## Coût
 
-```
-llm-monitor/
-├── agent.py                  # Script principal
-├── requirements.txt          # Dépendances Python
-├── .env                      # Clés API (non versionné)
-├── google_credentials.json   # Credentials Google (non versionné)
-├── logs.txt                  # Logs d'exécution (non versionné)
-└── rapport_*.json            # Archives JSON hebdomadaires (non versionnées)
-```
-
----
-
-## Résultat dans Google Sheets
-
-Chaque question dispose de son propre onglet. Une nouvelle entrée est ajoutée chaque semaine :
-
-| Date | LLM | Reco 1 | Reco 2 | Reco 3 | Consensus |
-|------|-----|--------|--------|--------|-----------|
-| 28/04/2026 | Claude | Agence A | Agence B | Agence C | |
-| | GPT-4o | Agence B | Agence D | Agence A | Agence A, B |
-| | Gemini | Agence A | Agence E | Agence B | |
-
----
-
-## Avertissement
-
-[Inférence] Les recommandations produites par les LLM reposent sur leurs données d'entraînement et peuvent varier d'une semaine à l'autre. Cela repose sur des schémas observés. Ces résultats ne constituent pas un classement objectif.
-
----
-
-## Licence
-
-MIT
+Un passage complet fait 9 prompts × 3 LLM × 10 tirages, soit 270 appels, dont 135 avec recherche web. Les appels avec recherche web coûtent davantage. Vérifiez les tarifs actuels de chaque éditeur avant de lancer.

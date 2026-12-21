@@ -5,6 +5,7 @@ google_credentials.json
 # Logs et archives
 logs.txt
 rapport_*.json
+tirages_*.json
 
 # Environnement virtuel
 venv/
