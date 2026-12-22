@@ -203,15 +203,22 @@ SEARCH_FUNCS = {"Claude": claude_search, "GPT-4o": gpt_search, "Gemini": gemini_
 # ── Parsing ────────────────────────────────────────────────────────────────────
 
 def parse_items(text):
-    """Retourne les noms des recommandations numérotées (3 au plus)."""
-    names = []
+    """Retourne les noms des recommandations numérotées (3 au plus).
+
+    Certains modèles (vu avec Gemini) livrent leur raisonnement avant la réponse, avec des
+    listes numérotées. Quand une ligne "1. NOM | ..." au format demandé existe, la lecture
+    part de la dernière.
+    """
+    names, start = [], 0
     for line in (text or "").splitlines():
         m = re.match(r"^\s*[#>*\- ]*([1-3])\s*[\.\)]\s*(.+)$", line)
         if m:
             name = m.group(2).split("|")[0].strip().strip(" *_")
             if name:
+                if m.group(1) == "1" and "|" in m.group(2):
+                    start = len(names)
                 names.append(name)
-    return names[:3]
+    return names[start:start + 3]
 
 
 # ── Un tirage, avec relance ────────────────────────────────────────────────────
